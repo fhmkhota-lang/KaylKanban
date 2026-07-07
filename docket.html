@@ -1,0 +1,819 @@
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Libre+Franklin:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1b2430;
+    --panel:#212b39;
+    --panel-2:#283544;
+    --paper:#e9dcae;
+    --paper-2:#ddc990;
+    --paper-line: rgba(43,36,20,0.14);
+    --text-on-paper:#2b2414;
+    --text-on-dark:#e7e2d2;
+    --text-muted: #8b9aac;
+    --wine:#8c3a49;
+    --wine-deep:#6c2c38;
+    --amber:#c1943a;
+    --teal:#2f7d6c;
+    --teal-deep:#235c4f;
+    --line: rgba(231,226,210,0.12);
+    --shadow: 0 6px 16px rgba(0,0,0,0.35);
+    --radius: 3px;
+    font-family: 'Libre Franklin', sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;height:100%;background:var(--ink);}
+  .dk-root{
+    background: var(--ink);
+    background-image:
+      radial-gradient(circle at 15% 8%, rgba(255,255,255,0.02), transparent 40%),
+      radial-gradient(circle at 85% 92%, rgba(255,255,255,0.015), transparent 40%);
+    color: var(--text-on-dark);
+    min-height: 100vh;
+    width:100%;
+    padding: 22px;
+    font-family:'Libre Franklin', sans-serif;
+  }
+  .dk-masthead{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:16px;
+    flex-wrap:wrap;
+    border-bottom: 3px double var(--line);
+    padding-bottom:14px;
+    margin-bottom:6px;
+  }
+  .dk-title-block{display:flex; align-items:baseline; gap:12px; flex-wrap:wrap;}
+  .dk-title{
+    font-family:'Oswald', sans-serif;
+    font-weight:700;
+    letter-spacing: 0.02em;
+    font-size: 34px;
+    text-transform:uppercase;
+    color: var(--text-on-dark);
+    margin:0;
+  }
+  .dk-title span{ color: var(--wine); }
+  .dk-dateline{
+    font-family:'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    padding-bottom:4px;
+  }
+  .dk-toolbar{
+    display:flex;
+    gap:8px;
+    align-items:center;
+    flex-wrap:wrap;
+    margin: 14px 0 18px;
+  }
+  .dk-search{
+    flex: 1 1 220px;
+    min-width: 160px;
+    background: var(--panel);
+    border:1px solid var(--line);
+    border-radius: var(--radius);
+    color: var(--text-on-dark);
+    padding: 9px 12px;
+    font-family:'Libre Franklin', sans-serif;
+    font-size: 13.5px;
+    outline:none;
+  }
+  .dk-search::placeholder{ color: var(--text-muted); }
+  .dk-search:focus{ border-color: var(--amber); }
+  select.dk-filter{
+    background: var(--panel);
+    border:1px solid var(--line);
+    border-radius: var(--radius);
+    color: var(--text-on-dark);
+    padding: 8px 10px;
+    font-size:13px;
+    font-family:'Libre Franklin', sans-serif;
+  }
+  .dk-btn{
+    font-family:'Libre Franklin', sans-serif;
+    font-weight:600;
+    font-size: 13px;
+    border-radius: var(--radius);
+    border: 1px solid var(--line);
+    background: var(--panel);
+    color: var(--text-on-dark);
+    padding: 9px 14px;
+    cursor:pointer;
+    transition: transform .08s ease, background .15s ease, border-color .15s ease;
+    white-space:nowrap;
+  }
+  .dk-btn:hover{ border-color: var(--amber); }
+  .dk-btn:active{ transform: scale(0.97); }
+  .dk-btn.primary{
+    background: var(--wine);
+    border-color: var(--wine);
+    color: #fff;
+  }
+  .dk-btn.primary:hover{ background: var(--wine-deep); border-color: var(--wine-deep); }
+  .dk-btn.ghost{ background:transparent; }
+  .dk-btn:focus-visible, .dk-search:focus-visible, select:focus-visible, textarea:focus-visible, input:focus-visible{
+    outline: 2px solid var(--amber);
+    outline-offset: 2px;
+  }
+
+  .dk-board{
+    display:flex;
+    gap:16px;
+    overflow-x:auto;
+    padding-bottom: 12px;
+    align-items:flex-start;
+  }
+  .dk-col{
+    background: var(--panel);
+    border-radius: 6px;
+    min-width: 280px;
+    max-width: 300px;
+    flex: 1 1 280px;
+    display:flex;
+    flex-direction:column;
+    max-height: calc(100vh - 220px);
+    border-top: 3px solid var(--line);
+  }
+  .dk-col[data-key="todo"]{ border-top-color: var(--text-muted); }
+  .dk-col[data-key="progress"]{ border-top-color: var(--amber); }
+  .dk-col[data-key="done"]{ border-top-color: var(--teal); }
+  .dk-col.drop-hover{ background: var(--panel-2); }
+  .dk-col-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding: 12px 12px 8px;
+    gap:8px;
+  }
+  .dk-col-name{
+    font-family:'Oswald', sans-serif;
+    text-transform:uppercase;
+    letter-spacing:0.05em;
+    font-size: 14px;
+    font-weight:600;
+    color: var(--text-on-dark);
+    background:transparent;
+    border:none;
+    padding:2px 0;
+    width: 100%;
+  }
+  .dk-count{
+    font-family:'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    background: var(--panel-2);
+    border-radius: 10px;
+    padding: 2px 8px;
+    flex-shrink:0;
+  }
+  .dk-col-actions{ display:flex; gap:4px; padding: 0 8px 8px; }
+  .dk-col-actions button{
+    background:none; border:none; color:var(--text-muted); cursor:pointer; font-size:11px;
+    font-family:'Libre Franklin',sans-serif;
+  }
+  .dk-col-actions button:hover{ color: var(--amber); }
+  .dk-cards{
+    padding: 4px 10px 10px;
+    overflow-y:auto;
+    flex:1;
+    min-height: 60px;
+  }
+  .dk-add-card-btn{
+    margin: 0 10px 12px;
+    text-align:left;
+    background:transparent;
+    border: 1px dashed var(--line);
+    color: var(--text-muted);
+    border-radius: var(--radius);
+    padding: 8px 10px;
+    cursor:pointer;
+    font-size:13px;
+    font-family:'Libre Franklin', sans-serif;
+  }
+  .dk-add-card-btn:hover{ border-color: var(--amber); color: var(--amber); }
+
+  .dk-card{
+    background: var(--paper);
+    color: var(--text-on-paper);
+    border-radius: 2px 8px 2px 2px;
+    padding: 10px 11px 9px;
+    margin-bottom: 9px;
+    cursor:grab;
+    box-shadow: var(--shadow);
+    border-left: 4px solid var(--wine);
+    position:relative;
+    transition: transform .1s ease, box-shadow .1s ease;
+  }
+  .dk-card:hover{ transform: translateY(-1px); }
+  .dk-card.dragging{ opacity:0.4; }
+  .dk-card[data-type="project"]{ border-left-color: var(--teal-deep); }
+  .dk-card[data-type="task"]{ border-left-color: var(--text-muted); }
+
+  .dk-tabrow{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:6px;
+    margin-bottom:6px;
+  }
+  .dk-tag{
+    font-family:'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing:0.04em;
+    text-transform:uppercase;
+    color: var(--wine-deep);
+    font-weight:500;
+  }
+  .dk-card[data-type="project"] .dk-tag{ color: var(--teal-deep); }
+  .dk-card[data-type="task"] .dk-tag{ color:#6b6250; }
+  .dk-priority{
+    width:8px; height:8px; border-radius:50%; flex-shrink:0;
+  }
+  .dk-priority[data-p="high"]{ background: var(--wine); }
+  .dk-priority[data-p="medium"]{ background: var(--amber); }
+  .dk-priority[data-p="low"]{ background: var(--teal); }
+
+  .dk-card-title{
+    font-weight:600;
+    font-size: 14.5px;
+    line-height:1.3;
+    margin: 0 0 4px;
+    word-break: break-word;
+  }
+  .dk-card-notes{
+    font-size:12px;
+    color:#5a5240;
+    line-height:1.4;
+    margin:0 0 6px;
+    max-height: 3em;
+    overflow:hidden;
+    white-space:pre-wrap;
+    word-break:break-word;
+  }
+  .dk-card-foot{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:6px;
+    font-family:'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    color:#6b6250;
+    border-top: 1px dashed var(--paper-line);
+    padding-top:6px;
+  }
+  .dk-due{ display:flex; align-items:center; gap:4px; }
+  .dk-due.overdue{ color: var(--wine-deep); font-weight:600; }
+  .dk-link-ic{ text-decoration:none; color:#6b6250; }
+  .dk-link-ic:hover{ color: var(--wine-deep); }
+
+  .dk-empty{
+    color: var(--text-muted);
+    font-size: 12.5px;
+    text-align:center;
+    padding: 24px 10px;
+    border: 1px dashed var(--line);
+    border-radius: var(--radius);
+    margin: 4px 4px 10px;
+    line-height:1.5;
+  }
+
+  .dk-overlay{
+    position:fixed; inset:0;
+    background: rgba(8,10,13,0.6);
+    display:flex; align-items:center; justify-content:center;
+    z-index:50;
+    padding: 20px;
+  }
+  .dk-modal{
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    width: 100%;
+    max-width: 440px;
+    max-height: 88vh;
+    overflow-y:auto;
+    padding: 20px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+  }
+  .dk-modal h3{
+    font-family:'Oswald', sans-serif;
+    text-transform:uppercase;
+    letter-spacing:0.04em;
+    font-size:16px;
+    margin: 0 0 14px;
+    color: var(--text-on-dark);
+  }
+  .dk-field{ margin-bottom: 12px; }
+  .dk-field label{
+    display:block;
+    font-size: 11px;
+    text-transform:uppercase;
+    letter-spacing:0.05em;
+    color: var(--text-muted);
+    margin-bottom: 5px;
+    font-family:'JetBrains Mono', monospace;
+  }
+  .dk-field input[type=text], .dk-field input[type=date], .dk-field input[type=url], .dk-field textarea, .dk-field select{
+    width:100%;
+    background: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    color: var(--text-on-dark);
+    padding: 8px 10px;
+    font-family:'Libre Franklin', sans-serif;
+    font-size: 13.5px;
+  }
+  .dk-field textarea{ min-height: 80px; resize:vertical; font-family:'Libre Franklin', sans-serif; }
+  .dk-field-row{ display:flex; gap:10px; }
+  .dk-field-row > div{ flex:1; }
+  .dk-modal-actions{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-top: 16px;
+    gap:8px;
+    flex-wrap:wrap;
+  }
+  .dk-modal-actions .right{ display:flex; gap:8px; }
+  .dk-danger{ color: var(--wine); background:transparent; border:1px solid var(--wine); }
+  .dk-danger:hover{ background: var(--wine); color:#fff; }
+
+  .dk-footer{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-top:16px;
+    padding-top:10px;
+    border-top: 1px solid var(--line);
+    font-family:'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    flex-wrap:wrap;
+    gap:8px;
+  }
+  .dk-status{ display:flex; align-items:center; gap:6px; }
+  .dk-status .dot{ width:6px; height:6px; border-radius:50%; background: var(--teal); }
+  .dk-hidden{ display:none !important; }
+
+  @media (max-width: 640px){
+    .dk-title{ font-size:24px; }
+    .dk-board{ flex-direction:column; }
+    .dk-col{ max-width:100%; max-height:none; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .dk-card, .dk-btn{ transition:none; }
+  }
+</style>
+
+<div class="dk-root" id="dkRoot">
+  <div class="dk-masthead">
+    <div class="dk-title-block">
+      <h1 class="dk-title">DOC<span>KET</span></h1>
+      <div class="dk-dateline" id="dkDateline">— candidates, tasks &amp; projects —</div>
+    </div>
+  </div>
+
+  <div class="dk-toolbar">
+    <input class="dk-search" id="dkSearch" type="text" placeholder="Search titles and notes…">
+    <select class="dk-filter" id="dkFilterType">
+      <option value="">All types</option>
+      <option value="candidate">Candidate</option>
+      <option value="task">Task</option>
+      <option value="project">Project</option>
+    </select>
+    <select class="dk-filter" id="dkFilterPriority">
+      <option value="">All priorities</option>
+      <option value="high">High</option>
+      <option value="medium">Medium</option>
+      <option value="low">Low</option>
+    </select>
+    <button class="dk-btn primary" id="dkAddBtn">+ New card</button>
+    <button class="dk-btn ghost" id="dkArchiveBtn">Archive</button>
+    <button class="dk-btn ghost" id="dkExportBtn">Export</button>
+    <button class="dk-btn ghost" id="dkImportBtn">Import</button>
+    <input type="file" id="dkImportFile" accept="application/json" class="dk-hidden">
+  </div>
+
+  <div class="dk-board" id="dkBoard"></div>
+
+  <div class="dk-footer">
+    <div class="dk-status"><span class="dot"></span><span id="dkSaveStatus">Saved to this device</span></div>
+    <div id="dkStats"></div>
+  </div>
+</div>
+
+<div class="dk-overlay dk-hidden" id="dkOverlay">
+  <div class="dk-modal" id="dkModal"></div>
+</div>
+
+<script>
+(function(){
+  const DEFAULT_COLUMNS = [
+    {key:'todo', name:'To Do'},
+    {key:'progress', name:'In Progress'},
+    {key:'done', name:'Done'}
+  ];
+
+  let state = { columns: DEFAULT_COLUMNS.slice(), cards: [] };
+  let archiveMode = false;
+  let editingId = null;
+
+  const board = document.getElementById('dkBoard');
+  const overlay = document.getElementById('dkOverlay');
+  const modal = document.getElementById('dkModal');
+  const saveStatus = document.getElementById('dkSaveStatus');
+  const statsEl = document.getElementById('dkStats');
+  const dateline = document.getElementById('dkDateline');
+
+  dateline.textContent = new Date().toLocaleDateString(undefined,{weekday:'long', year:'numeric', month:'long', day:'numeric'}).toUpperCase();
+
+  function uid(){ return 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+
+  async function loadState(){
+    try{
+      const res = await window.storage.get('docket:board', false);
+      if(res && res.value){
+        const parsed = JSON.parse(res.value);
+        if(parsed.columns && parsed.cards){ state = parsed; }
+      }
+    }catch(e){ /* no saved board yet */ }
+    render();
+  }
+
+  let saveTimer = null;
+  function persist(){
+    saveStatus.textContent = 'Saving…';
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(async ()=>{
+      try{
+        await window.storage.set('docket:board', JSON.stringify(state), false);
+        saveStatus.textContent = 'Saved to this device';
+      }catch(e){
+        saveStatus.textContent = 'Could not save — changes may be lost';
+      }
+    }, 250);
+  }
+
+  function fmtDate(iso){
+    if(!iso) return '';
+    const d = new Date(iso + 'T00:00:00');
+    return d.toLocaleDateString(undefined,{month:'short', day:'numeric'});
+  }
+  function isOverdue(iso){
+    if(!iso) return false;
+    const d = new Date(iso + 'T23:59:59');
+    return d < new Date();
+  }
+  function tagFor(card){
+    const map = {candidate:'CAND', task:'TASK', project:'PROJ'};
+    const t = map[card.type] || 'FILE';
+    return t + '-' + card.id.slice(-4).toUpperCase();
+  }
+
+  function matchesFilters(card){
+    const q = document.getElementById('dkSearch').value.trim().toLowerCase();
+    const typeF = document.getElementById('dkFilterType').value;
+    const prioF = document.getElementById('dkFilterPriority').value;
+    if(typeF && card.type !== typeF) return false;
+    if(prioF && card.priority !== prioF) return false;
+    if(q){
+      const hay = (card.title + ' ' + (card.notes||'')).toLowerCase();
+      if(!hay.includes(q)) return false;
+    }
+    return true;
+  }
+
+  function render(){
+    board.innerHTML = '';
+    const visibleCards = state.cards.filter(c => !!c.archived === archiveMode);
+
+    if(archiveMode){
+      const col = document.createElement('div');
+      col.className = 'dk-col';
+      col.style.maxWidth = '340px';
+      col.innerHTML = `<div class="dk-col-head"><div class="dk-col-name" style="font-size:14px;">Archived cards</div><div class="dk-count">${visibleCards.length}</div></div>`;
+      const cardsWrap = document.createElement('div');
+      cardsWrap.className = 'dk-cards';
+      if(visibleCards.length === 0){
+        cardsWrap.innerHTML = '<div class="dk-empty">Nothing archived yet. Closed-out candidates, tasks, and projects will land here.</div>';
+      } else {
+        visibleCards.filter(matchesFilters).forEach(c => cardsWrap.appendChild(renderCard(c)));
+      }
+      col.appendChild(cardsWrap);
+      board.appendChild(col);
+      updateStats();
+      return;
+    }
+
+    state.columns.forEach(colDef => {
+      const colCards = visibleCards.filter(c => c.column === colDef.key && matchesFilters(c));
+      const col = document.createElement('div');
+      col.className = 'dk-col';
+      col.dataset.key = colDef.key;
+
+      const head = document.createElement('div');
+      head.className = 'dk-col-head';
+      head.innerHTML = `
+        <input class="dk-col-name" value="${escapeAttr(colDef.name)}" data-colkey="${colDef.key}">
+        <span class="dk-count">${colCards.length}</span>
+      `;
+      col.appendChild(head);
+
+      const actions = document.createElement('div');
+      actions.className = 'dk-col-actions';
+      if(!['todo','progress','done'].includes(colDef.key)){
+        actions.innerHTML = `<button data-remove-col="${colDef.key}">Remove column</button>`;
+      }
+      col.appendChild(actions);
+
+      const cardsWrap = document.createElement('div');
+      cardsWrap.className = 'dk-cards';
+      if(colCards.length === 0){
+        const emptyMsgs = {
+          todo: 'Nothing queued yet. Add a candidate, task, or project to get started.',
+          progress: 'Nothing in motion. Drag a card here once you start working it.',
+          done: 'Nothing closed out yet.'
+        };
+        cardsWrap.innerHTML = `<div class="dk-empty">${emptyMsgs[colDef.key] || 'No cards here yet.'}</div>`;
+      } else {
+        colCards.forEach(c => cardsWrap.appendChild(renderCard(c)));
+      }
+      col.appendChild(cardsWrap);
+
+      const addBtn = document.createElement('button');
+      addBtn.className = 'dk-add-card-btn';
+      addBtn.textContent = '+ Add card';
+      addBtn.addEventListener('click', () => openCardModal(null, colDef.key));
+      col.appendChild(addBtn);
+
+      attachDropZone(col, colDef.key, cardsWrap);
+      board.appendChild(col);
+    });
+
+    const addColBtn = document.createElement('div');
+    addColBtn.style.cssText = 'min-width:170px; display:flex; align-items:flex-start; padding-top:12px;';
+    addColBtn.innerHTML = `<button class="dk-btn ghost" id="dkAddColBtn" style="width:100%;">+ Add column</button>`;
+    board.appendChild(addColBtn);
+    document.getElementById('dkAddColBtn').addEventListener('click', addColumn);
+
+    board.querySelectorAll('input[data-colkey]').forEach(inp => {
+      inp.addEventListener('change', (e) => {
+        const key = e.target.dataset.colkey;
+        const colDef = state.columns.find(c => c.key === key);
+        if(colDef){ colDef.name = e.target.value || colDef.name; persist(); }
+      });
+    });
+    board.querySelectorAll('[data-remove-col]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const key = e.target.dataset.removeCol;
+        const hasCards = state.cards.some(c => c.column === key && !c.archived);
+        if(hasCards && !confirm('This column still has cards. Move them to To Do and remove the column?')) return;
+        state.cards.forEach(c => { if(c.column === key) c.column = 'todo'; });
+        state.columns = state.columns.filter(c => c.key !== key);
+        persist(); render();
+      });
+    });
+
+    updateStats();
+  }
+
+  function renderCard(c){
+    const el = document.createElement('div');
+    el.className = 'dk-card';
+    el.draggable = true;
+    el.dataset.id = c.id;
+    el.dataset.type = c.type || 'task';
+
+    const due = c.due ? `<span class="dk-due ${isOverdue(c.due) && c.column !== 'done' ? 'overdue' : ''}">${isOverdue(c.due) && c.column !== 'done' ? '⚠' : '◷'} ${fmtDate(c.due)}</span>` : '<span></span>';
+    const link = c.link ? `<a class="dk-link-ic" href="${escapeAttr(c.link)}" target="_blank" rel="noopener" title="Open link" onclick="event.stopPropagation()">↗ link</a>` : '<span></span>';
+
+    el.innerHTML = `
+      <div class="dk-tabrow">
+        <span class="dk-tag">${tagFor(c)}</span>
+        <span class="dk-priority" data-p="${c.priority || 'low'}" title="Priority: ${c.priority || 'low'}"></span>
+      </div>
+      <p class="dk-card-title">${escapeHtml(c.title)}</p>
+      ${c.notes ? `<p class="dk-card-notes">${escapeHtml(c.notes)}</p>` : ''}
+      <div class="dk-card-foot">${due}${link}</div>
+    `;
+
+    el.addEventListener('click', () => openCardModal(c.id));
+    el.addEventListener('dragstart', (e) => {
+      el.classList.add('dragging');
+      e.dataTransfer.setData('text/plain', c.id);
+    });
+    el.addEventListener('dragend', () => el.classList.remove('dragging'));
+    return el;
+  }
+
+  function attachDropZone(col, colKey, cardsWrap){
+    [col, cardsWrap].forEach(zone => {
+      zone.addEventListener('dragover', (e) => { e.preventDefault(); col.classList.add('drop-hover'); });
+      zone.addEventListener('dragleave', () => col.classList.remove('drop-hover'));
+      zone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        col.classList.remove('drop-hover');
+        const id = e.dataTransfer.getData('text/plain');
+        moveCard(id, colKey);
+      });
+    });
+  }
+
+  function moveCard(id, colKey){
+    const card = state.cards.find(c => c.id === id);
+    if(!card || card.column === colKey) return;
+    card.column = colKey;
+    card.movedAt = new Date().toISOString();
+    persist(); render();
+  }
+
+  function addColumn(){
+    const name = prompt('Name this column (e.g. "Screening", "Interviewing", "Offer Out"):');
+    if(!name || !name.trim()) return;
+    const key = 'col_' + uid();
+    state.columns.push({key, name: name.trim()});
+    persist(); render();
+  }
+
+  function updateStats(){
+    const active = state.cards.filter(c => !c.archived);
+    const done = active.filter(c => c.column === 'done').length;
+    statsEl.textContent = `${active.length} active · ${done} done · ${state.cards.filter(c=>c.archived).length} archived`;
+  }
+
+  function escapeHtml(s){
+    return (s||'').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  }
+  function escapeAttr(s){ return escapeHtml(s); }
+
+  // ---- Modal ----
+  function openCardModal(id, defaultColumn){
+    editingId = id;
+    const card = id ? state.cards.find(c => c.id === id) : null;
+    const colOptions = state.columns.map(c => `<option value="${c.key}" ${((card && card.column===c.key) || (!card && defaultColumn===c.key)) ? 'selected':''}>${escapeAttr(c.name)}</option>`).join('');
+
+    modal.innerHTML = `
+      <h3>${card ? 'Edit card' : 'New card'}</h3>
+      <div class="dk-field">
+        <label for="fTitle">Title</label>
+        <input type="text" id="fTitle" value="${card ? escapeAttr(card.title) : ''}" placeholder="e.g. Software Engineer II — Req #4821">
+      </div>
+      <div class="dk-field-row">
+        <div class="dk-field">
+          <label for="fType">Type</label>
+          <select id="fType">
+            <option value="candidate" ${card && card.type==='candidate' ? 'selected':''}>Candidate</option>
+            <option value="task" ${(!card || card.type==='task') ? 'selected':''}>Task</option>
+            <option value="project" ${card && card.type==='project' ? 'selected':''}>Project</option>
+          </select>
+        </div>
+        <div class="dk-field">
+          <label for="fPriority">Priority</label>
+          <select id="fPriority">
+            <option value="high" ${card && card.priority==='high' ? 'selected':''}>High</option>
+            <option value="medium" ${card && card.priority==='medium' ? 'selected':''}>Medium</option>
+            <option value="low" ${(!card || card.priority==='low') ? 'selected':''}>Low</option>
+          </select>
+        </div>
+      </div>
+      <div class="dk-field-row">
+        <div class="dk-field">
+          <label for="fColumn">Column</label>
+          <select id="fColumn">${colOptions}</select>
+        </div>
+        <div class="dk-field">
+          <label for="fDue">Due date</label>
+          <input type="date" id="fDue" value="${card && card.due ? card.due : ''}">
+        </div>
+      </div>
+      <div class="dk-field">
+        <label for="fLink">Link (resume, HRIS record, doc…)</label>
+        <input type="url" id="fLink" value="${card && card.link ? escapeAttr(card.link) : ''}" placeholder="https://…">
+      </div>
+      <div class="dk-field">
+        <label for="fNotes">Notes</label>
+        <textarea id="fNotes" placeholder="Interview feedback, next steps, salary band, status…">${card ? escapeHtml(card.notes||'') : ''}</textarea>
+      </div>
+      <div class="dk-modal-actions">
+        <div class="left">
+          ${card ? `<button class="dk-btn dk-danger" id="fDelete">${card.archived ? 'Delete forever' : 'Archive'}</button>` : '<span></span>'}
+        </div>
+        <div class="right">
+          <button class="dk-btn ghost" id="fCancel">Cancel</button>
+          <button class="dk-btn primary" id="fSave">Save</button>
+        </div>
+      </div>
+    `;
+
+    overlay.classList.remove('dk-hidden');
+    document.getElementById('fTitle').focus();
+
+    document.getElementById('fCancel').addEventListener('click', closeModal);
+    overlay.addEventListener('click', (e) => { if(e.target === overlay) closeModal(); }, {once:true});
+
+    document.getElementById('fSave').addEventListener('click', () => {
+      const title = document.getElementById('fTitle').value.trim();
+      if(!title){ document.getElementById('fTitle').focus(); return; }
+      const data = {
+        title,
+        type: document.getElementById('fType').value,
+        priority: document.getElementById('fPriority').value,
+        column: document.getElementById('fColumn').value,
+        due: document.getElementById('fDue').value || null,
+        link: document.getElementById('fLink').value.trim() || null,
+        notes: document.getElementById('fNotes').value
+      };
+      if(card){
+        Object.assign(card, data);
+        card.updatedAt = new Date().toISOString();
+      } else {
+        state.cards.push(Object.assign({
+          id: uid(),
+          archived:false,
+          createdAt: new Date().toISOString()
+        }, data));
+      }
+      persist(); render(); closeModal();
+    });
+
+    if(card){
+      document.getElementById('fDelete').addEventListener('click', () => {
+        if(card.archived){
+          if(!confirm('Delete this card permanently? This cannot be undone.')) return;
+          state.cards = state.cards.filter(c => c.id !== card.id);
+        } else {
+          card.archived = true;
+        }
+        persist(); render(); closeModal();
+      });
+    }
+  }
+
+  function closeModal(){
+    overlay.classList.add('dk-hidden');
+    modal.innerHTML = '';
+    editingId = null;
+  }
+
+  document.getElementById('dkAddBtn').addEventListener('click', () => openCardModal(null, 'todo'));
+  document.getElementById('dkSearch').addEventListener('input', render);
+  document.getElementById('dkFilterType').addEventListener('change', render);
+  document.getElementById('dkFilterPriority').addEventListener('change', render);
+  document.getElementById('dkArchiveBtn').addEventListener('click', () => {
+    archiveMode = !archiveMode;
+    document.getElementById('dkArchiveBtn').textContent = archiveMode ? 'Back to board' : 'Archive';
+    document.getElementById('dkAddBtn').classList.toggle('dk-hidden', archiveMode);
+    render();
+  });
+
+  document.getElementById('dkExportBtn').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(state, null, 2)], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'docket-backup-' + new Date().toISOString().slice(0,10) + '.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  });
+
+  document.getElementById('dkImportBtn').addEventListener('click', () => document.getElementById('dkImportFile').click());
+  document.getElementById('dkImportFile').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try{
+        const parsed = JSON.parse(reader.result);
+        if(!parsed.columns || !parsed.cards) throw new Error('bad shape');
+        if(confirm('Import will replace your current board. Continue?')){
+          state = parsed;
+          persist(); render();
+        }
+      }catch(err){
+        alert('That file does not look like a Docket backup.');
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if(!overlay.classList.contains('dk-hidden')){
+      if(e.key === 'Escape') closeModal();
+      return;
+    }
+    if(e.key.toLowerCase() === 'n' && !['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)){
+      openCardModal(null, 'todo');
+    }
+  });
+
+  loadState();
+})();
+</script>
